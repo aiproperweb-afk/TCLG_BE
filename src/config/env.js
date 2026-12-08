@@ -32,6 +32,16 @@ if (!parsed.success) {
 
 const e = parsed.data;
 
+/** The official website, always allowed to call the API (CORS and CSRF origin checks). */
+export const SITE_ORIGINS = Object.freeze(["https://tclgindia.com", "https://www.tclgindia.com"]);
+
+// Browsers send an Origin without a trailing slash or path; accept either form in CORS_ORIGIN.
+const normaliseOrigin = (origin) => origin.trim().replace(/\/+$/, "");
+
+const corsOrigins = [
+  ...new Set([...SITE_ORIGINS, ...e.CORS_ORIGIN.split(",").map(normaliseOrigin).filter(Boolean)]),
+];
+
 export const env = Object.freeze({
   nodeEnv: e.NODE_ENV,
   isProd: e.NODE_ENV === "production",
@@ -45,7 +55,7 @@ export const env = Object.freeze({
     accessExpiresIn: e.JWT_ACCESS_EXPIRES_IN,
     refreshExpiresIn: e.JWT_REFRESH_EXPIRES_IN,
   },
-  corsOrigins: e.CORS_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean),
+  corsOrigins: Object.freeze(corsOrigins),
   admin: {
     name: e.ADMIN_NAME,
     email: e.ADMIN_EMAIL,

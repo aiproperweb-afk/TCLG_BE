@@ -46,7 +46,7 @@ Base URL: `/api/v1`. Every response uses the same envelope:
 ### CMS (`/cms`)
 
 Admin routes need an admin access token **and** the `X-CSRF-Protection: 1` header (the origin must
-be in `CORS_ORIGINS`). Every write sends the page's current `revision`; a stale one gets **409**.
+be allowed — see CORS below). Every write sends the page's current `revision`; a stale one gets **409**.
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
   body: JSON.stringify({ email, password }),
 });
 ```
-Add each frontend origin to `CORS_ORIGIN` (comma-separated).
+`https://tclgindia.com` and `https://www.tclgindia.com` are always allowed. Add any other frontend origin (local dev, staging) to `CORS_ORIGIN` (comma-separated).
 
 ## Security measures
 - Passwords are hashed with bcrypt (12 rounds) and are never returned (`select: false` + a `toJSON` transform).
