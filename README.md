@@ -65,6 +65,12 @@ be allowed — see CORS below). Every write sends the page's current `revision`;
 | DELETE | `/cms/admin/pages/:id` | Delete a custom page |
 | GET/POST/PATCH/DELETE | `/cms/admin/media…` | Media library (PNG/JPEG/WebP/GIF/AVIF ≤ 5 MB, signature-checked, no SVG) |
 
+**Showing publishes on the website at once:** set `FRONTEND_REVALIDATE_URL` (e.g.
+`https://tclgindia.com/api/cms/revalidate`) and `REVALIDATE_SECRET` (same value as the frontend's
+`REVALIDATE_SECRET`). After a publish, unpublish, rollback or delete the API tells the website to drop its
+cached copy of that page. If either is unset, or the website can't be reached, the change is still saved
+and the site picks it up on its own within about 10 seconds.
+
 Documents are validated strictly (`src/validators/cmsDocument.schema.js`): allow-listed block types
 and props, safe links only (relative, `#`, http(s), mailto, tel), images from `/images`, `/icons` or
 the media library, rich text sanitised with `sanitize-html`, style values matched against fixed

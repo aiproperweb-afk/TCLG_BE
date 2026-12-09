@@ -15,6 +15,12 @@ const schema = z.object({
 
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
 
+  // After a CMS publish/unpublish the API asks the website to drop its cached copy of the page.
+  // Both must be set for this to happen; otherwise the site refreshes by itself within ~10 seconds
+  // (and a CDN in front of it may take longer).
+  FRONTEND_REVALIDATE_URL: z.url().optional(),
+  REVALIDATE_SECRET: z.string().min(16, "REVALIDATE_SECRET must be at least 16 characters").optional(),
+
   ADMIN_NAME: z.string().default("Admin"),
   ADMIN_EMAIL: z.email().optional(),
   ADMIN_PASSWORD: z.string().min(6).optional(),
@@ -56,6 +62,10 @@ export const env = Object.freeze({
     refreshExpiresIn: e.JWT_REFRESH_EXPIRES_IN,
   },
   corsOrigins: Object.freeze(corsOrigins),
+  revalidate: {
+    url: e.FRONTEND_REVALIDATE_URL,
+    secret: e.REVALIDATE_SECRET,
+  },
   admin: {
     name: e.ADMIN_NAME,
     email: e.ADMIN_EMAIL,

@@ -7,6 +7,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { logger } from "../utils/logger.js";
 import { collectMediaIds, validateDocument } from "../validators/cmsDocument.schema.js";
 import { recordAudit } from "./cmsAudit.service.js";
+import { revalidateSite } from "./siteRevalidate.service.js";
 
 export const MAX_VERSIONS_PER_PAGE = 50;
 
@@ -190,6 +191,7 @@ export const publishPage = async (id, { revision, data, note = "" }, userId, act
   }
 
   await recordAudit(action, userId, { page: id, details: { version: number, note } });
+  await revalidateSite(current.path);
   return page;
 };
 
@@ -220,6 +222,7 @@ export const unpublishPage = async (id, { revision }, userId) => {
     userId,
   );
   await recordAudit("page.unpublish", userId, { page: id });
+  await revalidateSite(current.path);
   return page;
 };
 
@@ -271,6 +274,7 @@ export const deletePage = async (id, { revision }, userId) => {
 
   await CmsPageVersion.deleteMany({ page: id });
   await recordAudit("page.delete", userId, { page: id, details: { path: current.path } });
+  await revalidateSite(current.path);
 };
 
 /** The public view of a page: published content only, never the draft. */
